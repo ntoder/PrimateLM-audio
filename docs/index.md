@@ -11,6 +11,10 @@
 
 <div class="update-box">
   <span class="update-date">2026-12-01</span>
+  New <a href="call_library/">Call Library</a>: 25 openly licensed recordings of monkeys, apes and lemurs, each with a plain-English "translation" of what researchers think the call means, and the source it comes from.
+</div>
+<div class="update-box">
+  <span class="update-date">2026-12-01</span>
   The <a href="demo/">Interactive Demo</a> now runs <b>directly on this website</b>: the model works inside your browser (TensorFlow.js), so you can upload, record or try examples with no server or account. It gives the same answers as the Python version.
 </div>
 <div class="update-box">

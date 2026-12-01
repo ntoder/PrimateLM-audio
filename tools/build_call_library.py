@@ -5,10 +5,14 @@
 For every entry in CALLS below, this script:
   1. asks Wikimedia Commons for the file's license and author, and STOPS if the
      license isn't one we accept (so we never publish audio we may not use),
-  2. downloads the recording, trims it to 30 s and saves it as MP3 (plays in
-     every browser),
-  3. draws a spectrogram picture,
-  4. writes docs/call_library.md with a card per call.
+  2. links the recording straight from Wikimedia Commons (an MP3 copy that
+     Commons makes of every audio file, plus the original as a backup), so
+     visitors' browsers stream it from Wikimedia - nothing is copied into our repo,
+  3. writes docs/call_library.md with a card per call. The spectrogram is drawn
+     live in the browser when someone presses play (docs/javascripts/library_ui.js).
+
+If the Wikimedia API is busy, the script falls back to tools/call_library_sources.json,
+a dated snapshot of the same license/author information.
 
 About "translations": monkeys don't have words we can translate. What we CAN
 say is what situation a call is given in, as published by researchers who
@@ -18,7 +22,6 @@ doesn't say what kind of call it is, we say "unknown" instead of guessing.
 """
 from __future__ import annotations
 
-import io
 import json
 import re
 import sys
@@ -28,19 +31,14 @@ import urllib.request
 from html import unescape
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import soundfile as sf
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-from model.embed import to_model_format  # noqa: E402
-from model.plots import spectrogram_figure  # noqa: E402
 
 OUT_DIR = ROOT / "docs" / "assets" / "library"
 PAGE = ROOT / "docs" / "call_library.md"
+SNAPSHOT = ROOT / "tools" / "call_library_sources.json"
 API = "https://commons.wikimedia.org/w/api.php"
 USER_AGENT = "educational-bioacoustics-client/0.1 (python-urllib)"
 ALLOWED = {"CC0", "Public domain", "CC BY 2.5", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 3.0", "CC BY-SA 4.0"}
@@ -218,41 +216,53 @@ def get(url: str) -> bytes:
 
 
 def commons_info(titles: list[str]) -> dict:
-    """License, author and download link for each Commons file."""
+    """License, author and file link for each Commons file (live, or from the snapshot)."""
     info = {}
-    for i in range(0, len(titles), 20):
-        q = urllib.parse.urlencode({"action": "query", "prop": "imageinfo", "format": "json",
-                                    "iiprop": "url|extmetadata", "titles": "|".join("File:" + t for t in titles[i:i + 20])})
-        data = json.loads(get(f"{API}?{q}"))
-        norm = {n["to"]: n["from"] for n in data["query"].get("normalized", [])}
-        for p in data["query"]["pages"].values():
-            ii = p["imageinfo"][0]
-            m = ii["extmetadata"]
-            text = lambda k: re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", m.get(k, {}).get("value", "")))).strip()
-            artist = text("Artist") or ("British Library" if "British Library" in text("Credit") else "unknown")
-            title = norm.get(p["title"], p["title"])[5:]
-            info[title] = {"url": ii["url"], "page": ii["descriptionurl"], "license": text("LicenseShortName"),
-                           "license_url": text("LicenseUrl"), "artist": artist}
-        time.sleep(2)
+    try:
+        for i in range(0, len(titles), 20):
+            q = urllib.parse.urlencode({"action": "query", "prop": "imageinfo", "format": "json",
+                                        "iiprop": "url|extmetadata", "titles": "|".join("File:" + t for t in titles[i:i + 20])})
+            data = json.loads(get(f"{API}?{q}"))
+            norm = {n["to"]: n["from"] for n in data["query"].get("normalized", [])}
+            for p in data["query"]["pages"].values():
+                ii = p["imageinfo"][0]
+                m = ii["extmetadata"]
+                text = lambda k: re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", m.get(k, {}).get("value", "")))).strip()
+                artist = text("Artist") or ("British Library" if "British Library" in text("Credit") else "unknown")
+                title = norm.get(p["title"], p["title"])[5:]
+                info[title] = {"url": ii["url"].split("?")[0], "page": ii["descriptionurl"],
+                               "license": text("LicenseShortName"), "license_url": text("LicenseUrl"), "artist": artist}
+            time.sleep(2)
+        print("  (license information checked live with Wikimedia Commons)")
+    except (OSError, RuntimeError, KeyError, json.JSONDecodeError) as e:
+        snap = json.loads(SNAPSHOT.read_text())
+        print(f"  Wikimedia API unavailable ({e}); using the snapshot checked on {snap['checked']}")
+        info = {t: snap["files"][t] for t in titles}
     return info
+
+
+def commons_mp3(url: str) -> str:
+    """Commons makes an MP3 copy of every audio file. Its address follows a fixed pattern:
+    .../commons/3/3c/Name.ogg -> .../commons/transcoded/3/3c/Name.ogg/Name.ogg.mp3"""
+    head, name = url.rsplit("/", 1)
+    return head.replace("/wikipedia/commons/", "/wikipedia/commons/transcoded/") + f"/{name}/{name}.mp3"
+
+
+def mime_of(url: str) -> str:
+    ext = url.rsplit(".", 1)[-1].lower()
+    return {"ogg": "audio/ogg", "oga": "audio/ogg", "wav": "audio/wav", "flac": "audio/flac", "mp3": "audio/mpeg"}.get(ext, "")
 
 
 def slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
-def process_audio(raw: bytes, name: str) -> float:
-    """Save the first 30 s as MP3 + a spectrogram PNG; return the duration saved."""
-    wave, sr = sf.read(io.BytesIO(raw), dtype="float32", always_2d=True)
-    wave = wave[: MAX_SECONDS * sr]
-    mono = wave.mean(axis=1)
-    peak = np.abs(mono).max() or 1.0
-    mono = mono / peak * 0.9   # normalise loudness so quiet clips are audible
+def save_local_mp3(path: Path, name: str) -> None:
+    """Our own clip (from the training dataset): save the first 30 s as MP3."""
+    wave, sr = sf.read(str(path), dtype="float32", always_2d=True)
+    mono = wave[: MAX_SECONDS * sr].mean(axis=1)
+    mono = mono / (np.abs(mono).max() or 1.0) * 0.9
     sf.write(OUT_DIR / f"{name}.mp3", mono, sr, format="MP3")
-    fig = spectrogram_figure(to_model_format(mono, sr), height=2.0)
-    fig.savefig(OUT_DIR / f"{name}.png", dpi=80)
-    plt.close(fig)
-    return len(mono) / sr
 
 
 def main() -> None:
@@ -269,19 +279,16 @@ def main() -> None:
             meta = info[c["file"]]
             if meta["license"] not in ALLOWED:
                 sys.exit(f"STOP: {c['file']} has license '{meta['license']}', which we don't accept.")
-            if not (OUT_DIR / f"{name}.mp3").exists():
-                raw = get(meta["url"])
-                time.sleep(2)
+            sources = [(commons_mp3(meta["url"]), "audio/mpeg"), (meta["url"], mime_of(meta["url"]))]
             credit = (meta["artist"], meta["page"], meta["license"], meta["license_url"])
+            edits = "Streamed from Wikimedia Commons."
         else:
-            raw = (ROOT / c["local"]).read_bytes()
+            save_local_mp3(ROOT / c["local"], name)
+            sources = [(f"../assets/library/{name}.mp3", "audio/mpeg")]
             credit = c["credit"]
-        if not (OUT_DIR / f"{name}.mp3").exists() or "local" in c:
-            secs = process_audio(raw, name)
-        else:
-            secs = sf.info(OUT_DIR / f"{name}.mp3").duration
+            edits = f"First {MAX_SECONDS} s, converted to MP3."
         licenses_used.add(credit[2])
-        print(f"  {c['species']:24s} {c['call']:28s} {secs:5.1f}s  {credit[2]}")
+        print(f"  {c['species']:24s} {c['call']:28s} {credit[2]}")
 
         src_html = "<br>".join(
             (f'<a href="{SRC[s][1]}" target="_blank" rel="noopener">{SRC[s][0]}</a>' if SRC[s][1] else SRC[s][0])
@@ -290,13 +297,13 @@ def main() -> None:
         cards_by_group.setdefault(c["group"], []).append(f"""<div class="call-card" id="{name}">
   <div class="call-head"><strong>{c['species']}</strong> <em>{c['latin']}</em></div>
   <div class="call-name">{c['call']}</div>
-  <img src="../assets/library/{name}.png" alt="Spectrogram of {c['species']} {c['call']}" loading="lazy">
-  <audio controls preload="none" src="../assets/library/{name}.mp3"></audio>
+  <audio controls preload="none">{"".join(f'<source src="{u}" type="{t}">' for u, t in sources)}</audio>
+  <canvas class="call-spec" hidden></canvas><div class="call-spec-note">Press play to see the spectrogram.</div>
   <div class="call-translation{' unknown' if unknown else ''}"><span>Translation</span> {c['translation']}</div>
   <p>{c['details']}</p>
   <div class="call-meta"><b>Meaning from:</b> {src_html}</div>
   <div class="call-meta"><b>Recording:</b> <a href="{credit[1]}" target="_blank" rel="noopener">{credit[0]}</a>,
-    <a href="{credit[3]}" target="_blank" rel="noopener">{credit[2]}</a>. Trimmed to {MAX_SECONDS} s max, converted to MP3, volume normalised.</div>
+    <a href="{credit[3]}" target="_blank" rel="noopener">{credit[2]}</a>. {edits}</div>
 </div>""")
 
     intro = """# Call Library
@@ -320,11 +327,10 @@ Primate calls and **what they mean**, as best scientists can tell. Press play, l
         body += f"## {group}\n\n{group_intros[group]}\n\n<div class=\"call-grid\">\n" + "\n".join(cards_by_group[group]) + "\n</div>\n\n"
     footer = f"""## Credits and licenses
 
-All recordings come from Wikimedia Commons or the dataset our model was trained on, under open licenses ({', '.join(sorted(licenses_used))}). Each card links to the original file, its author and its license. We trimmed recordings to at most {MAX_SECONDS} seconds, converted them to MP3 and normalised the volume; recordings under a CC BY-SA license keep that license. This page is generated by `python tools/build_call_library.py`, which checks every license with Wikimedia Commons before downloading.
+All recordings are openly licensed ({', '.join(sorted(licenses_used))}). Each card links to the original file, its author and its license. Recordings from Wikimedia Commons are played directly from Commons, unchanged. The Northern grey gibbon clip comes from the dataset our model was trained on. This page is generated by `python tools/build_call_library.py`, which checks every license with Wikimedia Commons (or a dated snapshot of that check, `tools/call_library_sources.json`) and refuses any license not on its approved list.
 """
     PAGE.write_text(intro + body + footer)
-    total = sum(f.stat().st_size for f in OUT_DIR.iterdir()) / 1e6
-    print(f"Wrote {PAGE} with {len(CALLS)} calls ({total:.1f} MB of audio + images)")
+    print(f"Wrote {PAGE} with {len(CALLS)} calls")
 
 
 if __name__ == "__main__":

@@ -218,7 +218,74 @@
     }
   }
 
-  const api = { PrimateLM, logMel, padWaveform, windows, classify, SR };
+  // ------------------------------------------------ browser-only helpers ---
+  const fmtTime = (s) => { s = Math.round(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+  // Decode any audio file the browser understands, then mix to mono and
+  // resample to 16 kHz with an OfflineAudioContext.
+  async function decodeTo16k(arrayBuffer) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    // Decode straight to 16 kHz when the browser allows it (avoids resampling twice).
+    let ctx;
+    try { ctx = new Ctx({ sampleRate: SR }); } catch (e) { ctx = new Ctx(); }
+    const decoded = await ctx.decodeAudioData(arrayBuffer);
+    ctx.close();
+    const length = Math.max(1, Math.ceil(decoded.duration * SR));
+    const off = new OfflineAudioContext(1, length, SR);
+    const src = off.createBufferSource();
+    src.buffer = decoded;
+    src.connect(off.destination);   // more channels are mixed down to mono
+    src.start();
+    const rendered = await off.startRendering();
+    return rendered.getChannelData(0).slice();
+  }
+
+  // Colour for spectrogram brightness (0..1): dark purple -> orange -> pale yellow.
+  function colour(t) {
+    const stops = [[0, 0, 4], [80, 18, 123], [182, 54, 121], [251, 136, 97], [252, 253, 191]];
+    t = Math.min(0.9999, Math.max(0, t)) * (stops.length - 1);
+    const i = Math.floor(t), f = t - i, a = stops[i], b = stops[i + 1];
+    return [0, 1, 2].map((k) => Math.round(a[k] + (b[k] - a[k]) * f));
+  }
+
+  function drawSpectrogram(canvas, logMel, seconds, marks = [], height = 180) {
+    const { data, frames, bands } = logMel;
+    const W = canvas.clientWidth || 700, H = height;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    const g = canvas.getContext("2d");
+    g.scale(dpr, dpr);
+    // brightness range: top 99.5% of values minus 7 (log units)
+    const sorted = Array.from(data).sort((a, b) => a - b);
+    const hi = sorted[Math.floor(sorted.length * 0.995)] || 0, lo = hi - 7;
+    const img = g.createImageData(W, H);
+    const shownFrames = Math.min(frames, Math.round(seconds * 100));
+    for (let x = 0; x < W; x++) {
+      const f = Math.min(shownFrames - 1, Math.floor((x / W) * shownFrames));
+      for (let y = 0; y < H; y++) {
+        const b = Math.min(bands - 1, Math.floor(((H - 1 - y) / H) * bands));
+        const [r, gg, bb] = colour((data[f * bands + b] - lo) / (hi - lo));
+        const k = (y * W + x) * 4;
+        img.data[k] = r; img.data[k + 1] = gg; img.data[k + 2] = bb; img.data[k + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    // marks (e.g. detections): green bars + labels along the top
+    g.font = "12px sans-serif";
+    for (const d of marks) {
+      const x0 = (d.start / seconds) * W, x1 = (Math.min(d.end, seconds) / seconds) * W;
+      g.fillStyle = "rgba(102,187,106,0.95)"; g.fillRect(x0, 0, Math.max(2, x1 - x0), 8);
+      const name = (d.text || "").replace(/[^\x20-\x7E]/g, "").trim();
+      g.fillStyle = "rgba(27,94,32,0.85)"; g.fillRect(x0, 10, g.measureText(name).width + 8, 17);
+      g.fillStyle = "#fff"; g.fillText(name, x0 + 4, 23);
+    }
+    // time axis ticks
+    g.fillStyle = "rgba(255,255,255,0.85)";
+    const step = seconds > 60 ? 10 : seconds > 20 ? 5 : 1;
+    for (let t = step; t < seconds; t += step) g.fillText(fmtTime(t), (t / seconds) * W + 2, H - 4);
+  }
+
+  const api = { PrimateLM, logMel, padWaveform, windows, classify, SR, decodeTo16k, drawSpectrogram, fmtTime };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PrimateLMCore = api;
 })(typeof window !== "undefined" ? window : globalThis);

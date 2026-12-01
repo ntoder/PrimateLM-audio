@@ -1,0 +1,363 @@
+{
+ "checked": "2026-12-01",
+ "note": "License/author/URL as returned by the Wikimedia Commons API on this date. tools/build_call_library.py uses this only if the live API can't be reached.",
+ "files": {
+  "Black-gibbons-sumatra-2022.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Black-gibbons-sumatra-2022.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Black-gibbons-sumatra-2022.ogg",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Michael.C.Wright"
+  },
+  "Hoolock Gibbon Call.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Hoolock_Gibbon_Call.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Hoolock_Gibbon_Call.ogg",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Chinmayisk"
+  },
+  "Hylobates-pileatus-pileated-gibbon-calling-singing-1.oga": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Hylobates-pileatus-pileated-gibbon-calling-singing-1.oga",
+   "page": "https://commons.wikimedia.org/wiki/File:Hylobates-pileatus-pileated-gibbon-calling-singing-1.oga",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Rushenb"
+  },
+  "Hylobates syndactylus calling 3588.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Hylobates_syndactylus_calling_3588.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Hylobates_syndactylus_calling_3588.ogg",
+   "license": "Public domain",
+   "license_url": "",
+   "artist": "Dori"
+  },
+  "Lar Gibbon hoots.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Lar_Gibbon_hoots.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lar_Gibbon_hoots.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "FunkMonk"
+  },
+  "Lemur catta--cackle1.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Lemur_catta--cackle1.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--cackle1.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--cackle2.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Lemur_catta--cackle2.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--cackle2.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Chris Mercer"
+  },
+  "Lemur catta--cackle3.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Lemur_catta--cackle3.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--cackle3.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Chris Mercer"
+  },
+  "Lemur catta--cackle4.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Lemur_catta--cackle4.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--cackle4.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Chris Mercer"
+  },
+  "Lemur catta--chirp series2.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Lemur_catta--chirp_series2.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--chirp_series2.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--chirps1.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Lemur_catta--chirps1.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--chirps1.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--chirps2.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Lemur_catta--chirps2.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--chirps2.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--chutter1.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Lemur_catta--chutter1.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--chutter1.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--clicks1.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Lemur_catta--clicks1.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--clicks1.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--clicks2.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Lemur_catta--clicks2.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--clicks2.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Chris Mercer"
+  },
+  "Lemur catta--clicks3.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Lemur_catta--clicks3.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--clicks3.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Chris Mercer"
+  },
+  "Lemur catta--gulps1.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Lemur_catta--gulps1.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--gulps1.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Personality-of-Wild-Male-Crested-Macaques-(Macaca-nigra)-pone.0069383.s001.oga": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Personality-of-Wild-Male-Crested-Macaques-%28Macaca-nigra%29-pone.0069383.s001.oga",
+   "page": "https://commons.wikimedia.org/wiki/File:Personality-of-Wild-Male-Crested-Macaques-(Macaca-nigra)-pone.0069383.s001.oga",
+   "license": "CC BY 2.5",
+   "license_url": "https://creativecommons.org/licenses/by/2.5",
+   "artist": "Neumann C, Agil M, Widdig A, Engelhardt A"
+  },
+  "Personality-of-Wild-Male-Crested-Macaques-(Macaca-nigra)-pone.0069383.s002.oga": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Personality-of-Wild-Male-Crested-Macaques-%28Macaca-nigra%29-pone.0069383.s002.oga",
+   "page": "https://commons.wikimedia.org/wiki/File:Personality-of-Wild-Male-Crested-Macaques-(Macaca-nigra)-pone.0069383.s002.oga",
+   "license": "CC BY 2.5",
+   "license_url": "https://creativecommons.org/licenses/by/2.5",
+   "artist": "Neumann C, Agil M, Widdig A, Engelhardt A"
+  },
+  "Yellow Baboon (Papio cynocephalus) (W PAPIO CYNOCEPHALUS R1 C1).ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Yellow_Baboon_%28Papio_cynocephalus%29_%28W_PAPIO_CYNOCEPHALUS_R1_C1%29.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Yellow_Baboon_(Papio_cynocephalus)_(W_PAPIO_CYNOCEPHALUS_R1_C1).ogg",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "artist": "British Library"
+  },
+  "Chimpanzee-Alarm-Call-Production-Meets-Key-Criteria-for-Intentionality-pone.0076674.s004.oga": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Chimpanzee-Alarm-Call-Production-Meets-Key-Criteria-for-Intentionality-pone.0076674.s004.oga",
+   "page": "https://commons.wikimedia.org/wiki/File:Chimpanzee-Alarm-Call-Production-Meets-Key-Criteria-for-Intentionality-pone.0076674.s004.oga",
+   "license": "CC BY 2.5",
+   "license_url": "https://creativecommons.org/licenses/by/2.5",
+   "artist": "Schel A, Townsend S, Machanda Z, Zuberbuhler K, Slocombe K"
+  },
+  "Chimpanzee-Alarm-Call-Production-Meets-Key-Criteria-for-Intentionality-pone.0076674.s005.oga": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Chimpanzee-Alarm-Call-Production-Meets-Key-Criteria-for-Intentionality-pone.0076674.s005.oga",
+   "page": "https://commons.wikimedia.org/wiki/File:Chimpanzee-Alarm-Call-Production-Meets-Key-Criteria-for-Intentionality-pone.0076674.s005.oga",
+   "license": "CC BY 2.5",
+   "license_url": "https://creativecommons.org/licenses/by/2.5",
+   "artist": "Schel A, Townsend S, Machanda Z, Zuberbuhler K, Slocombe K"
+  },
+  "Howler monkey.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Howler_monkey.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Howler_monkey.ogg",
+   "license": "CC BY 3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0",
+   "artist": "David O'Hara"
+  },
+  "Lemur catta--gulps2.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Lemur_catta--gulps2.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--gulps2.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--hmms1.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Lemur_catta--hmms1.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--hmms1.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Chris Mercer"
+  },
+  "Lemur catta--hmms2.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Lemur_catta--hmms2.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--hmms2.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Chris Mercer"
+  },
+  "Lemur catta--howl1.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Lemur_catta--howl1.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--howl1.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--howl2.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Lemur_catta--howl2.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--howl2.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--huhs1.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Lemur_catta--huhs1.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--huhs1.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--huhs2.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Lemur_catta--huhs2.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--huhs2.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--moan1.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Lemur_catta--moan1.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--moan1.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--moan2.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Lemur_catta--moan2.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--moan2.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--purr1.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Lemur_catta--purr1.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--purr1.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--rasp.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Lemur_catta--rasp.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--rasp.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--squeals1.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Lemur_catta--squeals1.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--squeals1.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--squeals2.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Lemur_catta--squeals2.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--squeals2.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--twitter1.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Lemur_catta--twitter1.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--twitter1.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--yaps1.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Lemur_catta--yaps1.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--yaps1.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Lemur catta--yip1.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Lemur_catta--yip1.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lemur_catta--yip1.ogg",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Joseph M. Macedonia"
+  },
+  "Mantled Howler Monkey (Alouatta palliata) (W ALOUATTA PALLIATA R1 C2).ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Mantled_Howler_Monkey_%28Alouatta_palliata%29_%28W_ALOUATTA_PALLIATA_R1_C2%29.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mantled_Howler_Monkey_(Alouatta_palliata)_(W_ALOUATTA_PALLIATA_R1_C2).ogg",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "artist": "British Library"
+  },
+  "Brown woolly monkey alarm call.wav": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Brown_woolly_monkey_alarm_call.wav",
+   "page": "https://commons.wikimedia.org/wiki/File:Brown_woolly_monkey_alarm_call.wav",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Kai Medina (Mk170101)"
+  },
+  "Campbell's-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s001.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Campbell%27s-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s001.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Campbell%27s-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s001.ogg",
+   "license": "CC BY 2.5",
+   "license_url": "https://creativecommons.org/licenses/by/2.5",
+   "artist": "Ouattara K, Lemasson A, Zuberbühler K"
+  },
+  "Campbell's-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s002.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Campbell%27s-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s002.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Campbell%27s-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s002.ogg",
+   "license": "CC BY 2.5",
+   "license_url": "https://creativecommons.org/licenses/by/2.5",
+   "artist": "Ouattara K, Lemasson A, Zuberbühler K"
+  },
+  "Campbell's-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s003.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Campbell%27s-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s003.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Campbell%27s-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s003.ogg",
+   "license": "CC BY 2.5",
+   "license_url": "https://creativecommons.org/licenses/by/2.5",
+   "artist": "Ouattara K, Lemasson A, Zuberbühler K"
+  },
+  "Campbell's-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s004.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Campbell%27s-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s004.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Campbell%27s-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s004.ogg",
+   "license": "CC BY 2.5",
+   "license_url": "https://creativecommons.org/licenses/by/2.5",
+   "artist": "Ouattara K, Lemasson A, Zuberbühler K"
+  },
+  "Campbell's-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s005.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Campbell%27s-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s005.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Campbell%27s-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s005.ogg",
+   "license": "CC BY 2.5",
+   "license_url": "https://creativecommons.org/licenses/by/2.5",
+   "artist": "Ouattara K, Lemasson A, Zuberbühler K"
+  },
+  "Campbell's-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s006.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Campbell%27s-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s006.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Campbell%27s-Monkeys-Use-Affixation-to-Alter-Call-Meaning-pone.0007808.s006.ogg",
+   "license": "CC BY 2.5",
+   "license_url": "https://creativecommons.org/licenses/by/2.5",
+   "artist": "Ouattara K, Lemasson A, Zuberbühler K"
+  },
+  "Chimpanzee-Alarm-Call-Production-Meets-Key-Criteria-for-Intentionality-pone.0076674.s006.oga": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Chimpanzee-Alarm-Call-Production-Meets-Key-Criteria-for-Intentionality-pone.0076674.s006.oga",
+   "page": "https://commons.wikimedia.org/wiki/File:Chimpanzee-Alarm-Call-Production-Meets-Key-Criteria-for-Intentionality-pone.0076674.s006.oga",
+   "license": "CC BY 2.5",
+   "license_url": "https://creativecommons.org/licenses/by/2.5",
+   "artist": "Schel A, Townsend S, Machanda Z, Zuberbuhler K, Slocombe K"
+  },
+  "Night Monkey (Aotus azarae) (W AOTUS AZARAE R1 C1).ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Night_Monkey_%28Aotus_azarae%29_%28W_AOTUS_AZARAE_R1_C1%29.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Night_Monkey_(Aotus_azarae)_(W_AOTUS_AZARAE_R1_C1).ogg",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "artist": "British Library"
+  },
+  "Pant-hoot call made by a male chimpanzee.ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Pant-hoot_call_made_by_a_male_chimpanzee.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Pant-hoot_call_made_by_a_male_chimpanzee.ogg",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "artist": "Pawel Fedurek et al."
+  },
+  "Vervet Monkey (Chlorocebus pygerythrus) (W CERCOPITHECUS AETHIOPS R2 C2).ogg": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Vervet_Monkey_%28Chlorocebus_pygerythrus%29_%28W_CERCOPITHECUS_AETHIOPS_R2_C2%29.ogg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vervet_Monkey_(Chlorocebus_pygerythrus)_(W_CERCOPITHECUS_AETHIOPS_R2_C2).ogg",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "artist": "British Library"
+  }
+ }
+}

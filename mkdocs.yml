@@ -18,6 +18,7 @@ nav:
   - Demos & Examples:
       - Interactive Demo: demo.md
       - Examples: examples.md
+      - Call Library: call_library.md
       - Robot Integration: robot.md
   - Reference:
       - Datasets: datasets.md
@@ -89,3 +90,4 @@ extra_css:
 extra_javascript:
   - javascripts/primatelm.js
   - javascripts/demo_ui.js
+  - javascripts/library_ui.js

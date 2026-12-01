@@ -11,6 +11,13 @@
 | 5 | Robot stub (Pi 4, rolling 2 s chunks, stdout/MQTT/HTTP) | ✅ done | `robot/live_detect.py --wav FILE` tested: stdout ✅, HTTP POST ✅, MQTT via test broker ✅, ~90 ms/window on x86. **Not yet tested on a real Pi or USB mic** |
 | 6 | Deploy (GitHub Pages + Hugging Face Space, final README) | 🟡 almost | README tested from a fresh clone: download → train (same numbers) → predict → robot all pass. Pages workflow builds on GitHub but **deploy waits for you to enable Pages**. Space folder ready; **upload needs your Hugging Face account** |
 
+## After the MVP (2026-12-01)
+
+| Feature | Status | Notes |
+|---|---|---|
+| In-browser demo on the website | ✅ live | TensorFlow.js; matches Python within 0.5% per window. Upload / mic / examples tested in Chromium |
+| Call Library ("monkey sounds and their translations") | ✅ done | 25 calls (Campbell's monkey, chimpanzee, gibbons, lemurs, …). Every meaning cites a source; 2 marked "Unknown". Audio streamed from Wikimedia Commons, licenses checked by `tools/build_call_library.py` |
+
 ## Decisions so far
 - **Embedding model:** YAMNet (3.7M params, 16 kHz native, CPU + Raspberry Pi friendly). Weights download from storage.googleapis.com.
 - **Not used:** ComParE 2021 Primates (no open download found), MarmAudio (~60 GB).
@@ -25,7 +32,7 @@
 
 ## Open items
 - **You:** GitHub → repo Settings → Pages → Source: **GitHub Actions**, then re-run the "Deploy docs" workflow (Actions tab).
-- **You:** create a Hugging Face account/Space and upload `build/space` (commands in README → Deploying). Then put the Space link in `docs/demo.md` (the "Hosted demo" box).
+- (Optional now that the website demo works) create a Hugging Face account/Space and upload `build/space` (commands in README → Deploying). Then put the Space link in `docs/demo.md` (the "Hosted demo" box).
 - Add team member names in `docs/team.md`.
 - Run `robot/live_detect.py` on the real Pi 4 + USB mic and note the ms/window.
 - ~~Create the GitHub repo~~ (done, pushing after every step).
