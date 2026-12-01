@@ -11,3 +11,6 @@ data/
 .vscode/
 .idea/
 build/
+node_modules/
+check.wav
+.venv-web/

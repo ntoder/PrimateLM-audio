@@ -83,3 +83,9 @@ markdown_extensions:
 
 extra_css:
   - stylesheets/extra.css
+
+# The in-browser demo (see docs/demo.md). TensorFlow.js itself is loaded only
+# when someone uses the demo.
+extra_javascript:
+  - javascripts/primatelm.js
+  - javascripts/demo_ui.js

@@ -10,6 +10,10 @@
 ## Updates
 
 <div class="update-box">
+  <span class="update-date">2026-12-01</span>
+  The <a href="demo/">Interactive Demo</a> now runs <b>directly on this website</b>: the model works inside your browser (TensorFlow.js), so you can upload, record or try examples with no server or account. It gives the same answers as the Python version.
+</div>
+<div class="update-box">
   <span class="update-date">2026-11-25</span>
   The <a href="demo/">Interactive Demo</a> (Gradio: upload or record audio, spectrogram, top-3, detection timeline) and the <a href="robot/">Raspberry Pi live detector</a> (stdout, MQTT, HTTP) are ready. Both were tested on recordings; the Pi itself is next.
 </div>

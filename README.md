@@ -8,7 +8,7 @@ A school robotics team project: a small, honest **primate-call classifier** with
 
 **Results on held-out recordings:** 84.8% clip accuracy, macro-F1 0.72, gibbon F1 0.82. In a forest the model never heard: 80.4% accuracy. Full report: [`model/artifacts/eval_report.md`](model/artifacts/eval_report.md).
 
-📖 Docs site: https://ntoder.github.io/PrimateLM-audio/ · 📋 Progress: [PROGRESS.md](PROGRESS.md)
+📖 Docs site + **live demo that runs in your browser**: https://ntoder.github.io/PrimateLM-audio/demo/ · 📋 Progress: [PROGRESS.md](PROGRESS.md)
 
 ---
 
@@ -81,9 +81,27 @@ Open http://127.0.0.1:8000/PrimateLM-audio/.
 
 ---
 
+### 7. Update the in-browser demo after retraining
+
+The website demo runs the model in the visitor's browser with TensorFlow.js. After retraining, re-export it:
+
+```bash
+python3.11 -m venv .venv-web
+.venv-web/bin/pip install tensorflowjs==4.22.0 protobuf==6.31.1 scikit-learn==1.9.1 soundfile==0.14.0 scipy==1.17.1
+.venv-web/bin/python model/export_web.py
+```
+
+To check that the browser code gives the same numbers as Python (needs Node.js):
+
+```bash
+npm install --no-save @tensorflow/tfjs@4.22.0
+python -c "import soundfile as sf; w,sr=sf.read('demo/examples/01_gibbon.flac'); sf.write('check.wav', w, sr, subtype='FLOAT')"
+node tools/check_web_model.mjs check.wav
+```
+
 ## Deploying
 
-**Docs → GitHub Pages:** on GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions** (one time). After that, every push to `main` rebuilds the site with `.github/workflows/docs.yml`.
+**Docs + browser demo → GitHub Pages:** on GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions** (one time). After that, every push to `main` rebuilds the site with `.github/workflows/docs.yml`.
 
 **Demo → Hugging Face Spaces (free CPU):**
 

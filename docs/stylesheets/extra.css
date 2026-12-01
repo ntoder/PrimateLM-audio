@@ -46,3 +46,27 @@
 .ext-btn { display: inline-block; padding: .55rem 1.1rem; border-radius: 8px; font-weight: 700;
   background: var(--md-primary-fg-color); color: #fff !important; }
 .ext-btn:hover { background: var(--md-accent-fg-color); }
+
+/* ---- In-browser demo ---- */
+#plm-demo { background: var(--plm-card-bg); border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 12px; padding: 1rem; margin: 1rem 0; }
+#plm-demo .plm-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .4rem 0; }
+#plm-demo button, #plm-demo .plm-upload { font: inherit; font-size: .72rem; padding: .35rem .7rem; border-radius: 8px;
+  border: 1px solid var(--md-default-fg-color--lighter); background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color); cursor: pointer; }
+#plm-demo .plm-upload input { display: none; }
+#plm-demo button.plm-analyse { background: var(--md-primary-fg-color); color: #fff; border: none; font-weight: 700; }
+#plm-demo button:disabled { opacity: .5; cursor: default; }
+#plm-demo .plm-example { font-size: .64rem; padding: .2rem .55rem; border-radius: 999px; }
+#plm-demo audio { width: 100%; margin: .4rem 0; }
+#plm-demo .plm-status { font-size: .7rem; opacity: .85; min-height: 1.2em; }
+#plm-demo .plm-settings { font-size: .66rem; }
+#plm-demo .plm-settings input[type=range] { vertical-align: middle; width: 8rem; }
+#plm-demo .plm-bar { display: grid; grid-template-columns: minmax(8rem, 15rem) 1fr 2.6rem; gap: .5rem;
+  align-items: center; font-size: .72rem; margin: .25rem 0; }
+#plm-demo .plm-bar-track { height: .6rem; background: var(--md-default-fg-color--lightest); border-radius: 999px; overflow: hidden; }
+#plm-demo .plm-bar-fill { display: block; height: 100%; background: var(--md-accent-fg-color); }
+#plm-demo .plm-bar-val { text-align: right; font-weight: 700; }
+#plm-demo canvas.plm-spec { width: 100%; height: 180px; border-radius: 8px; display: block; margin: .6rem 0; }
+#plm-demo .plm-timeline { font-size: .72rem; }
+@media (max-width: 600px) { #plm-demo .plm-bar { grid-template-columns: 1fr 4rem 2.4rem; } }
