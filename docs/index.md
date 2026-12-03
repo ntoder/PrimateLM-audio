@@ -7,8 +7,18 @@
 [:material-play-circle: Demo](demo.md)
 </div>
 
+<div class="plm-cta">
+  <a class="plm-cta-main" href="demo/"><span class="plm-cta-icon">🎧</span><span><b>Try the demo</b><br><small>Upload, record or pick a sound. Is a gibbon calling?</small></span></a>
+  <a href="call_library/"><span class="plm-cta-icon">📚</span><span><b>Listen to monkey calls</b><br><small>25 recordings and what they mean</small></span></a>
+  <a href="how_it_works/"><span class="plm-cta-icon">🧠</span><span><b>How it works</b><br><small>The model, the data and how well it does</small></span></a>
+</div>
+
 ## Updates
 
+<div class="update-box">
+  <span class="update-date">2026-12-03</span>
+  Easier to use: the <a href="demo/">demo</a> now has three clear steps, drag-and-drop, a recording timer, a progress bar and a plain answer ("Gibbon heard at 0:07–0:13") with play buttons for each call. The <a href="call_library/">Call Library</a> has search and Monkeys / Apes / Lemurs filters.
+</div>
 <div class="update-box">
   <span class="update-date">2026-12-01</span>
   New <a href="call_library/">Call Library</a>: 25 openly licensed recordings of monkeys, apes and lemurs, each with a plain-English "translation" of what researchers think the call means, and the source it comes from.
@@ -48,6 +58,6 @@ Key capabilities:
 - **Primate call detection:** tells primate calls apart from other forest sounds and background noise, including a dedicated "no primate" class.
 - **Runs on a laptop CPU:** no GPU needed for training or inference; the trained classifier file is small enough to ship with the demo.
 - **Long recordings:** a sliding 2-second window turns a long file into a timeline of detections ("gibbon call at 0:04–0:06").
-- **Try it in the browser:** a Gradio demo where you upload or record audio and see the spectrogram and top-3 predictions.
+- **Try it in the browser:** the [demo](demo.md) runs right on this website. Upload or record audio and get a plain answer, a spectrogram and a timeline of calls.
 - **Robot-ready:** a Raspberry Pi 4 script listens through a USB microphone and publishes detections over stdout, MQTT or HTTP.
 - **Honest evaluation:** every number on this site comes from a held-out test set, with per-class scores and a confusion matrix.

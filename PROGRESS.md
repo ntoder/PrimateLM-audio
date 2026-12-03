@@ -1,6 +1,6 @@
 # PrimateLM-audio — progress
 
-**Overall: 95% complete** (MVP done; 2 deploy clicks left for you) · last updated 2026-11-25
+**Overall: 95% complete** (MVP done; 2 deploy clicks left for you) · last updated 2026-12-03
 
 | # | Step | Status | Notes |
 |---|------|--------|-------|
@@ -17,6 +17,7 @@
 |---|---|---|
 | In-browser demo on the website | ✅ live | TensorFlow.js; matches Python within 0.5% per window. Upload / mic / examples tested in Chromium |
 | Call Library ("monkey sounds and their translations") | ✅ done | 25 calls (Campbell's monkey, chimpanzee, gibbons, lemurs, …). Every meaning cites a source; 2 marked "Unknown". Audio streamed from Wikimedia Commons, licenses checked by `tools/build_call_library.py` |
+| User-friendly website | ✅ done | Demo: 3 numbered steps, drag-and-drop, recording timer, progress bar, plain-language answer, ▶ buttons per call, click-to-play spectrogram, settings tucked away. Home page buttons. Call Library search + filters. Tested on desktop and phone width in Chromium |
 
 ## Decisions so far
 - **Embedding model:** YAMNet (3.7M params, 16 kHz native, CPU + Raspberry Pi friendly). Weights download from storage.googleapis.com.

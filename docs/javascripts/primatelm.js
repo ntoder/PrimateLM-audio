@@ -93,7 +93,7 @@
   }
 
   // ----------------------------------------------------- YAMNet + windows ---
-  async function yamnetEmbeddings(tf, yamnet, lm, mel) {
+  async function yamnetEmbeddings(tf, yamnet, lm, mel, onProgress) {
     const P = mel.patch_frames, H = mel.patch_hop_frames, B = lm.bands;
     const nPatches = lm.frames < P ? 0 : 1 + Math.floor((lm.frames - P) / H);
     const patches = new Float32Array(nPatches * P * B);
@@ -107,6 +107,7 @@
       const arr = await y.data();
       x.dispose(); y.dispose();
       for (let i = 0; i < n; i++) out.push(arr.slice(i * 1024, (i + 1) * 1024));
+      if (onProgress) onProgress((s + n) / nPatches);
       await tf.nextFrame();   // let the page repaint (progress bar)
     }
     return out;
@@ -158,10 +159,11 @@
       this.classes = clf.classes;
     }
 
-    static async load(tf, baseUrl, loadJSON) {
+    // onProgress (optional) gets a number from 0 to 1 while the weights download.
+    static async load(tf, baseUrl, loadJSON, onProgress) {
       loadJSON = loadJSON || ((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + ": " + r.status); return r.json(); }));
       const [yamnet, mel, clf] = await Promise.all([
-        tf.loadLayersModel(baseUrl + "yamnet/model.json"),
+        tf.loadLayersModel(baseUrl + "yamnet/model.json", onProgress ? { onProgress } : undefined),
         loadJSON(baseUrl + "mel.json"),
         loadJSON(baseUrl + "classifier.json"),
       ]);
@@ -171,10 +173,11 @@
     nice(label) { return this.clf.label_names[label] || label; }
 
     // wave: Float32Array, 16 kHz mono. Returns per-window predictions + the log-mel (for drawing).
-    async predictWindows(wave) {
+    // onProgress (optional) gets a number from 0 to 1 as the audio is processed.
+    async predictWindows(wave, onProgress) {
       const padded = padWaveform(wave);
       const lm = logMel(padded, this.mel);
-      const frames = await yamnetEmbeddings(this.tf, this.yamnet, lm, this.mel);
+      const frames = await yamnetEmbeddings(this.tf, this.yamnet, lm, this.mel, onProgress);
       const ws = windows(frames, wave.length, this.clf.window_seconds, this.clf.hop_seconds);
       const preds = ws.map((w) => {
         const p = classify(this.clf, w.embedding);

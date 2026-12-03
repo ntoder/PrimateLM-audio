@@ -38,13 +38,52 @@
       const lm = PrimateLMCore.logMel(PrimateLMCore.padWaveform(wave), mel);
       canvas.hidden = false;
       PrimateLMCore.drawSpectrogram(canvas, lm, wave.length / PrimateLMCore.SR, [], 120);
-      note.textContent = "Spectrogram: time →, pitch ↑ (low to high), brightness = loudness.";
+      note.textContent = "Picture of the sound: time runs left to right, high sounds are at the top, brighter means louder.";
     } catch (e) {
-      note.textContent = "Spectrogram unavailable (" + e.message + ").";
+      note.textContent = "The picture of the sound couldn't be drawn, but you can still listen.";
+      console.warn(e);
     }
   }
 
+  // Search box + Monkeys/Apes/Lemurs buttons: hide the cards that don't match.
+  function setupFilter() {
+    const bar = document.querySelector(".call-toolbar");
+    if (!bar || bar.dataset.ready) return;
+    bar.dataset.ready = "1";
+    bar.hidden = false;   // only shown when this script runs
+    const input = bar.querySelector("input"), count = bar.querySelector(".call-count");
+    const cards = Array.from(document.querySelectorAll(".call-card"));
+    let group = "all";
+    function apply() {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      cards.forEach((c) => {
+        const text = c.textContent.toLowerCase();
+        const ok = (group === "all" || c.dataset.group === group) && words.every((w) => text.includes(w));
+        c.hidden = !ok;
+        if (ok) shown++;
+      });
+      // hide a group's heading when none of its cards are showing
+      document.querySelectorAll(".call-grid").forEach((g) => {
+        const any = Array.from(g.querySelectorAll(".call-card")).some((c) => !c.hidden);
+        g.hidden = !any;
+        const head = document.querySelector(`.call-group[data-group="${g.dataset.group}"]`);
+        if (head) head.hidden = !any;
+      });
+      count.textContent = shown === cards.length ? `${shown} calls` : `${shown} of ${cards.length} calls`;
+      document.querySelector(".call-none").hidden = shown > 0;
+    }
+    input.addEventListener("input", apply);
+    bar.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      group = b.dataset.filter;
+      bar.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      apply();
+    }));
+    apply();
+  }
+
   function init() {
+    setupFilter();
     document.querySelectorAll(".call-card").forEach((card) => {
       if (card.dataset.ready) return;
       card.dataset.ready = "1";
