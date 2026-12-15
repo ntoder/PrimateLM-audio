@@ -79,6 +79,7 @@ class Window:
     start: float            # seconds from the start of the file
     end: float
     embedding: np.ndarray   # shape (1024,)
+    scores: np.ndarray | None = None   # YAMNet's own 521 sound-class scores (speech, music, dog, ...)
 
 
 class YamnetEmbedder:
@@ -91,14 +92,15 @@ class YamnetEmbedder:
         self.model = yamnet_lib.yamnet_frames_model(yamnet_params.Params())
         self.model.load_weights(str(ensure_yamnet_weights()))
 
-    def frame_embeddings(self, wave: np.ndarray) -> np.ndarray:
-        """Return YAMNet's per-frame embeddings, shape (n_frames, 1024)."""
+    def frame_embeddings(self, wave: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Return YAMNet's per-frame embeddings (n_frames, 1024) and its own
+        per-frame scores for the 521 AudioSet sound classes (n_frames, 521)."""
         # Pad very short audio so YAMNet produces at least one full frame.
         min_len = int(YAMNET_FRAME_LEN * SAMPLE_RATE)
         if len(wave) < min_len:
             wave = np.pad(wave, (0, min_len - len(wave)))
-        _scores, embeddings, _spectrogram = self.model(wave)
-        return embeddings.numpy()
+        scores, embeddings, _spectrogram = self.model(wave)
+        return embeddings.numpy(), scores.numpy()
 
     def windows(self, wave: np.ndarray,
                 window_s: float = WINDOW_SECONDS, hop_s: float = HOP_SECONDS) -> list[Window]:
@@ -107,7 +109,7 @@ class YamnetEmbedder:
         We run YAMNet ONCE over the whole file (fast), then for each window we
         average the YAMNet frames whose centre falls inside that window.
         """
-        frames = self.frame_embeddings(wave)
+        frames, scores = self.frame_embeddings(wave)
         centres = np.arange(len(frames)) * YAMNET_FRAME_HOP + YAMNET_FRAME_LEN / 2
         duration = max(len(wave) / SAMPLE_RATE, window_s)
 
@@ -116,8 +118,8 @@ class YamnetEmbedder:
         while start + window_s <= duration + 1e-6:
             inside = (centres >= start) & (centres < start + window_s)
             if inside.any():
-                out.append(Window(start, start + window_s, frames[inside].mean(axis=0)))
+                out.append(Window(start, start + window_s, frames[inside].mean(axis=0), scores[inside].mean(axis=0)))
             start += hop_s
         if not out:   # safety net: very short audio -> one window using every frame
-            out.append(Window(0.0, duration, frames.mean(axis=0)))
+            out.append(Window(0.0, duration, frames.mean(axis=0), scores.mean(axis=0)))
         return out

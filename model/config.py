@@ -12,6 +12,7 @@ RAW_DIR = DATA_DIR / "raw"                           # unzipped dataset files
 CACHE_DIR = DATA_DIR / "cache"                       # saved YAMNet embeddings
 ARTIFACTS_DIR = ROOT / "model" / "artifacts"         # trained model + reports (committed)
 YAMNET_DIR = DATA_DIR / "yamnet"                     # YAMNet weights (downloaded)
+EXTRA_DIR = RAW_DIR / "extra"                        # extra primate species (download_extra.py)
 
 # ---- Audio ---------------------------------------------------------------
 SAMPLE_RATE = 16_000      # YAMNet expects 16,000 samples per second, mono
@@ -37,14 +38,32 @@ FOLDER_TO_LABEL = {
     "hornbill.rhino": "rhinoceros_hornbill",
     "noise": "background",
 }
-LABELS = list(FOLDER_TO_LABEL.values())   # fixed order used everywhere
+# Extra primate species (model/download_extra.py): folder in data/raw/extra -> label
+EXTRA_FOLDER_TO_LABEL = {
+    "bonobo": "bonobo",
+    "macaque": "macaque",
+    "marmoset": "marmoset",
+    "indri": "indri",
+    "marmoset_noise": "background",
+}
+# Fixed order used everywhere (primates first, then birds, then background).
+LABELS = ["gibbon", "bonobo", "macaque", "marmoset", "indri",
+          "great_argus", "helmeted_hornbill", "rhinoceros_hornbill", "background"]
 
 # Short label -> friendly name for the demo, docs and robot output.
 LABEL_NAMES = {
-    "gibbon": "Northern grey gibbon (female) 🐒",
-    "great_argus": "Great argus pheasant",
-    "helmeted_hornbill": "Helmeted hornbill",
-    "rhinoceros_hornbill": "Rhinoceros hornbill",
+    "gibbon": "Gibbon 🐒",
+    "bonobo": "Bonobo / chimpanzee (great ape) 🦍",
+    "macaque": "Macaque monkey 🐒",
+    "marmoset": "Marmoset monkey 🐒",
+    "indri": "Indri (lemur) 🐾",
+    "great_argus": "Great argus pheasant (bird)",
+    "helmeted_hornbill": "Helmeted hornbill (bird)",
+    "rhinoceros_hornbill": "Rhinoceros hornbill (bird)",
     "background": "Background / no call",
 }
-PRIMATE_LABELS = {"gibbon"}   # which labels count as "primate detected"
+PRIMATE_LABELS = {"gibbon", "bonobo", "macaque", "marmoset", "indri"}   # count as "primate detected"
+
+# Short recordings (zoo/lab calls under 2 s) are placed into real rainforest
+# background at a random loudness, so the model learns the CALL, not the room.
+MIX_SNR_DB = (3.0, 30.0)   # call loudness above the background, in decibels

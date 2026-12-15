@@ -21,15 +21,17 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from model.config import ARTIFACTS_DIR, DETECTION_THRESHOLD, MIN_WINDOWS_IN_A_ROW  # noqa: E402
 from model.embed import YamnetEmbedder, load_audio  # noqa: E402
+from model import gate  # noqa: E402
 
 
 @dataclass
 class WindowPrediction:
     start: float
     end: float
-    label: str          # top label for this window
+    label: str          # top label for this window (or a "not an animal" group, see gate.py)
     confidence: float   # probability of the top label (0..1)
-    probs: dict         # every label -> probability
+    probs: dict         # every animal label -> probability
+    not_animal: str | None = None   # e.g. "human_voice" if YAMNet says this isn't an animal
 
 
 @dataclass
@@ -56,20 +58,34 @@ class PrimateClassifier:
         self.window_s = bundle["window_seconds"]
         self.hop_s = bundle["hop_seconds"]
         self.embedder = YamnetEmbedder()
+        self.gate_thresholds = gate.load()   # None if the model was trained before the gate existed
 
     def nice(self, label: str) -> str:
-        return self.label_names.get(label, label)
+        return self.label_names.get(label) or gate.GROUP_NAMES.get(label, label)
 
     def predict_windows(self, wave: np.ndarray) -> list[WindowPrediction]:
         """Classify every 2-second window (1-second step) of a 16 kHz waveform."""
         windows = self.embedder.windows(wave, self.window_s, self.hop_s)
         probs = self.model.predict_proba(np.stack([w.embedding for w in windows]))
+        rejected = (gate.apply(np.stack([w.scores for w in windows]), self.gate_thresholds)
+                    if self.gate_thresholds else [None] * len(windows))
         out = []
-        for w, p in zip(windows, probs):
+        for w, p, rej in zip(windows, probs, rejected):
             i = int(p.argmax())
-            out.append(WindowPrediction(w.start, w.end, self.classes[i], float(p[i]),
-                                        dict(zip(self.classes, map(float, p)))))
+            # If YAMNet is sure this is speech/music/a dog/a machine, say so
+            # instead of forcing it into one of our animal classes.
+            label = rej or self.classes[i]
+            out.append(WindowPrediction(w.start, w.end, label, float(p[i]),
+                                        dict(zip(self.classes, map(float, p))), rej))
         return out
+
+    def not_animal_share(self, windows: list[WindowPrediction]) -> dict[str, float]:
+        """Share of windows that YAMNet called speech / music / pets / machines."""
+        out: dict[str, float] = {}
+        for w in windows:
+            if w.not_animal:
+                out[w.not_animal] = out.get(w.not_animal, 0) + 1 / len(windows)
+        return dict(sorted(out.items(), key=lambda kv: -kv[1]))
 
     def overall(self, windows: list[WindowPrediction]) -> dict[str, float]:
         """One score per label for the whole recording: the average of the window
@@ -96,7 +112,7 @@ class PrimateClassifier:
         runs: list[tuple[Detection, int]] = []   # (detection, number of windows in it)
         prev = None
         for w in windows:
-            keep = w.label != "background" and w.confidence >= threshold
+            keep = w.label in self.classes and w.label != "background" and w.confidence >= threshold
             if keep and prev is not None and runs and runs[-1][0].label == w.label \
                     and w.start <= runs[-1][0].end:
                 det, n = runs[-1]
@@ -132,6 +148,9 @@ def main() -> None:
     print("Top 3 for the whole recording:")
     for label, p in list(clf.overall(windows).items())[:3]:
         print(f"  {clf.nice(label):38s} {p:5.1%}  {'#' * int(p * 30)}")
+
+    for group, share in clf.not_animal_share(windows).items():
+        print(f"  ({share:.0%} of the recording sounds like: {clf.nice(group)})")
 
     dets = clf.detections(windows, args.threshold, args.min_windows)
     print(f"\nDetections (confidence >= {args.threshold}, >= {args.min_windows} windows in a row):")
