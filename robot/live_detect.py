@@ -140,7 +140,8 @@ def run(chunks, clf: PrimateClassifier, pub: Publisher, threshold: float,
         w = clf.predict_windows(np.array(buffer, dtype=np.float32))[0]
         ms = (time.perf_counter() - t0) * 1000
         start, end = t - WINDOW_SECONDS, t
-        hit = w.label != "background" and w.confidence >= threshold
+        # speech, music, dogs etc. (w.not_animal) never count as a detection
+        hit = w.label in clf.classes and w.label != "background" and w.confidence >= threshold
         if verbose:
             log(f"[{start:6.1f}-{end:6.1f}s] {w.label:20s} {w.confidence:4.0%}  ({ms:.0f} ms)")
 

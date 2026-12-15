@@ -62,6 +62,9 @@ def analyse(audio, threshold: float, min_windows: int):
     duration = len(wave) / SAMPLE_RATE
     lines = [f"**{duration:.1f} s analysed** in {len(windows)} windows "
              f"(2 s long, 1 s apart)."]
+    for group, share in CLF.not_animal_share(windows).items():
+        lines.append(f"\n⚠️ **{share:.0%} of the recording sounds like: {CLF.nice(group)}.** "
+                     "Those parts are not counted as animal calls.")
     if dets:
         lines.append("")
         for d in dets:
@@ -83,9 +86,11 @@ def build_ui() -> gr.Blocks:
         gr.Markdown(
             "# 🐒 PrimateLM-audio\n"
             "Upload or record forest audio. The model listens in 2-second windows and tells you "
-            "if it hears a **Northern grey gibbon**, one of three Bornean birds, or just background.\n\n"
-            "Small school-project model: YAMNet embeddings + a small classifier, ~85% clip accuracy on "
-            "held-out recordings. [Docs & results](https://ntoder.github.io/PrimateLM-audio/)")
+            "which primate it hears: **gibbon, bonobo, macaque, marmoset or indri** - or one of three "
+            "Bornean birds, or just background. Speech, music, pets and machines are recognised as "
+            "\"not an animal\".\n\n"
+            "Small school-project model: YAMNet embeddings + a small classifier. "
+            "[Docs & results](https://ntoder.github.io/PrimateLM-audio/)")
         with gr.Row():
             with gr.Column(scale=1):
                 audio = gr.Audio(sources=["upload", "microphone"], type="numpy", label="Audio (WAV / MP3)")

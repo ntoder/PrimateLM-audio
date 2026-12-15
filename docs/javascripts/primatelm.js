@@ -115,17 +115,42 @@
 
   // 2-second windows, 1-second step: average the YAMNet frames whose centre
   // is inside each window (identical to YamnetEmbedder.windows in Python).
-  function windows(frames, numSamples, windowS, hopS) {
+  // frameScores (optional): YAMNet's own per-frame sound-class scores, averaged the same way.
+  function windows(frames, numSamples, windowS, hopS, frameScores) {
     const centres = frames.map((_, i) => i * YAMNET_FRAME_HOP + YAMNET_FRAME_LEN / 2);
     const duration = Math.max(numSamples / SR, windowS);
     const out = [];
+    const make = (start, end, idx) => ({ start, end, embedding: mean(idx.map((i) => frames[i])),
+      scores: frameScores ? mean(idx.map((i) => frameScores[i])) : null });
     for (let start = 0; start + windowS <= duration + 1e-6; start += hopS) {
       const idx = [];
       centres.forEach((c, i) => { if (c >= start && c < start + windowS) idx.push(i); });
-      if (idx.length) out.push({ start, end: start + windowS, embedding: mean(idx.map((i) => frames[i])) });
+      if (idx.length) out.push(make(start, start + windowS, idx));
     }
-    if (!out.length) out.push({ start: 0, end: duration, embedding: mean(frames) });
+    if (!out.length) out.push(make(0, duration, frames.map((_, i) => i)));
     return out;
+  }
+
+  // ------------------------------------------------- "is it an animal?" gate ---
+  // YAMNet's own last layer, only for the sound classes the gate watches
+  // (speech, music, pets, machines): score = sigmoid(embedding . W + b). Same as model/gate.py.
+  function gateFrameScores(gate, frame) {
+    const out = gate.b.slice();
+    for (let i = 0; i < frame.length; i++) {
+      const xi = frame[i], row = gate.W[i];
+      for (let j = 0; j < out.length; j++) out[j] += xi * row[j];
+    }
+    return out.map((v) => 1 / (1 + Math.exp(-v)));
+  }
+
+  // Returns the group name ("human_voice", ...) or null if it may be an animal.
+  function gateDecision(gate, scores) {
+    let best = null, bestMargin = 1.0;
+    for (const [g, cols] of Object.entries(gate.groups)) {
+      const m = Math.max(...cols.map((c) => scores[c])) / gate.thresholds[g];
+      if (m >= bestMargin) { best = g; bestMargin = m; }
+    }
+    return best;
   }
 
   function mean(vectors) {
@@ -170,7 +195,7 @@
       return new PrimateLM(tf, yamnet, mel, clf);
     }
 
-    nice(label) { return this.clf.label_names[label] || label; }
+    nice(label) { return this.clf.label_names[label] || (this.clf.gate && this.clf.gate.names[label]) || label; }
 
     // wave: Float32Array, 16 kHz mono. Returns per-window predictions + the log-mel (for drawing).
     // onProgress (optional) gets a number from 0 to 1 as the audio is processed.
@@ -178,15 +203,26 @@
       const padded = padWaveform(wave);
       const lm = logMel(padded, this.mel);
       const frames = await yamnetEmbeddings(this.tf, this.yamnet, lm, this.mel, onProgress);
-      const ws = windows(frames, wave.length, this.clf.window_seconds, this.clf.hop_seconds);
+      const gate = this.clf.gate;
+      const frameScores = gate ? frames.map((f) => gateFrameScores(gate, f)) : null;
+      const ws = windows(frames, wave.length, this.clf.window_seconds, this.clf.hop_seconds, frameScores);
       const preds = ws.map((w) => {
         const p = classify(this.clf, w.embedding);
         const i = p.indexOf(Math.max(...p));
         const probs = {};
         this.classes.forEach((c, k) => { probs[c] = p[k]; });
-        return { start: w.start, end: w.end, label: this.classes[i], confidence: p[i], probs };
+        // speech / music / pets / machines: say so instead of forcing an animal label
+        const notAnimal = gate ? gateDecision(gate, w.scores) : null;
+        return { start: w.start, end: w.end, label: notAnimal || this.classes[i], confidence: p[i], probs, notAnimal };
       });
       return { windows: preds, logMel: lm, seconds: wave.length / SR };
+    }
+
+    // Share of windows that sound like speech / music / pets / machines: { human_voice: 0.8, ... }
+    notAnimalShare(windows) {
+      const out = {};
+      windows.forEach((w) => { if (w.notAnimal) out[w.notAnimal] = (out[w.notAnimal] || 0) + 1 / windows.length; });
+      return out;
     }
 
     // Average of window probabilities (how the per-clip test scores were measured).
@@ -201,7 +237,7 @@
       const runs = [];
       let prevKept = false;
       for (const w of windows) {
-        const keep = w.label !== "background" && w.confidence >= threshold;
+        const keep = !w.notAnimal && w.label !== "background" && w.confidence >= threshold;
         const last = runs[runs.length - 1];
         if (keep && prevKept && last && last.label === w.label && w.start <= last.end) {
           last.end = w.end; last.confidence = Math.max(last.confidence, w.confidence); last.n += 1;

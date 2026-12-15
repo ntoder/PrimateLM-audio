@@ -31,11 +31,13 @@ os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
 import joblib
 import numpy as np
+from sklearn.neural_network import MLPClassifier
 import tensorflow as tf
 import tensorflowjs as tfjs
 from tf_keras import Model, layers
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from model import gate  # noqa: E402
 from model.config import ARTIFACTS_DIR, LABEL_NAMES, ROOT  # noqa: E402
 from model.embed import ensure_yamnet_weights, load_audio  # noqa: E402
 from model.yamnet import params as yamnet_params  # noqa: E402
@@ -85,12 +87,24 @@ def export_mel(p) -> None:
         "matrix": np.round(mel, 7).tolist()}))
 
 
+def yamnet_head_columns(columns: list[int]) -> tuple[np.ndarray, np.ndarray]:
+    """YAMNet's own last layer (1,024 -> 521 sound classes), but only the columns
+    the "not an animal" gate needs, so the browser download stays small."""
+    import h5py
+    with h5py.File(ensure_yamnet_weights(), "r") as f:
+        found = {}
+        f.visititems(lambda n, o: found.setdefault(n.split("/")[-1], o[()]) if isinstance(o, h5py.Dataset) and "logits" in n else None)
+    kernel = next(v for k, v in found.items() if k.startswith("kernel"))
+    bias = next(v for k, v in found.items() if k.startswith("bias"))
+    return kernel[:, columns], bias[columns]
+
+
 def export_classifier() -> dict:
-    """Save the StandardScaler + MLP weights as plain numbers."""
+    """Save the StandardScaler + MLP weights (and the gate) as plain numbers."""
     bundle = joblib.load(ARTIFACTS_DIR / "classifier.joblib")
     pipe = bundle["model"]
     scaler, mlp = pipe.steps[0][1], pipe.steps[-1][1]
-    assert mlp.__class__.__name__ == "MLPClassifier" and mlp.activation == "relu"
+    assert isinstance(mlp, MLPClassifier) and mlp.activation == "relu"
     data = {
         "classes": list(map(str, mlp.classes_)),
         "label_names": {k: v for k, v in LABEL_NAMES.items()},
@@ -100,6 +114,15 @@ def export_classifier() -> dict:
                    for W, b in zip(mlp.coefs_, mlp.intercepts_)],
         "window_seconds": bundle["window_seconds"], "hop_seconds": bundle["hop_seconds"],
     }
+    thresholds = gate.load()
+    if thresholds:
+        cols = sorted({i for idx in gate.GROUPS.values() for i in idx})
+        W, b = yamnet_head_columns(cols)
+        data["gate"] = {
+            "thresholds": thresholds, "names": gate.GROUP_NAMES,
+            "groups": {g: [cols.index(i) for i in idx] for g, idx in gate.GROUPS.items()},  # positions in W/b
+            "W": np.round(W, 6).tolist(), "b": np.round(b, 6).tolist(),
+        }
     (OUT / "classifier.json").write_text(json.dumps(data))
     return bundle
 
@@ -111,10 +134,13 @@ def export_check(bundle) -> None:
     wave = load_audio(ROOT / "demo" / "examples" / "01_gibbon.flac")
     windows = YamnetEmbedder().windows(wave)
     probs = bundle["model"].predict_proba(np.stack([w.embedding for w in windows]))
+    thresholds = gate.load()
     (OUT / "check.json").write_text(json.dumps({
         "file": "demo/examples/01_gibbon.flac",
         "first_window_embedding_head": np.round(windows[0].embedding[:8], 5).tolist(),
         "window_probs": np.round(probs, 5).tolist(),
+        "window_not_animal": gate.apply(np.stack([w.scores for w in windows]), thresholds) if thresholds else None,
+        "window_gate_scores": {g: np.round(v, 5).tolist() for g, v in gate.group_scores(np.stack([w.scores for w in windows])).items()},
         "classes": list(map(str, bundle["model"].classes_))}))
 
 

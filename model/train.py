@@ -144,13 +144,6 @@ def balanced(X, y):
     return X[idx], y[idx]
 
 
-class BalancedMLP(MLPClassifier):
-    """An MLP that trains on class-balanced data (see balanced())."""
-
-    def fit(self, X, y):
-        return super().fit(*balanced(X, np.asarray(y)))
-
-
 def candidates():
     """Both models first standardise each of the 1,024 numbers (mean 0, std 1),
     which helps them train. Both give rare classes (like the indri) as much
@@ -161,7 +154,7 @@ def candidates():
             LogisticRegression(C=0.05, class_weight="balanced", max_iter=3000, random_state=SEED)),
         "mlp": make_pipeline(
             StandardScaler(),
-            BalancedMLP(hidden_layer_sizes=(256,), alpha=1e-2, early_stopping=True,
+            MLPClassifier(hidden_layer_sizes=(256,), alpha=1e-2, early_stopping=True,
                         max_iter=300, random_state=SEED)),
     }
 
@@ -230,7 +223,8 @@ def main() -> None:
     Xtr, ytr, _, Str = data["train"]
     best_name, best_model, best_f1, val_results = None, None, -1.0, {}
     for name, model in candidates().items():
-        model.fit(Xtr, ytr)
+        # the MLP has no class_weight option, so we give it class-balanced data instead
+        model.fit(*(balanced(Xtr, ytr) if name == "mlp" else (Xtr, ytr)))
         r = evaluate_set(model, *data["val"][:3], splits["val"])
         val_results[name] = {"window": r["window"], "clip": r["clip"]}
         f1 = r["clip"]["macro_f1"]

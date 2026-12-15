@@ -13,9 +13,16 @@
   const MAX_SECONDS = 300;   // analyse at most 5 minutes
 
   // Friendly icon + short name for each class the model knows.
-  const ICON = { gibbon: "🐒", great_argus: "🦚", helmeted_hornbill: "🐦", rhinoceros_hornbill: "🐦", background: "🌳" };
-  const SHORT = { gibbon: "Northern grey gibbon", great_argus: "Great argus (a bird)", helmeted_hornbill: "Helmeted hornbill (a bird)",
-    rhinoceros_hornbill: "Rhinoceros hornbill (a bird)", background: "No call (forest background)" };
+  const ICON = { gibbon: "🐒", bonobo: "🦍", macaque: "🐒", marmoset: "🐒", indri: "🐾",
+    great_argus: "🦚", helmeted_hornbill: "🐦", rhinoceros_hornbill: "🐦", background: "🌳",
+    human_voice: "🗣️", music: "🎵", pet_or_farm_animal: "🐕", machine_or_vehicle: "🚗" };
+  const SHORT = { gibbon: "Gibbon", bonobo: "Bonobo / chimpanzee (great ape)", macaque: "Macaque monkey",
+    marmoset: "Marmoset monkey", indri: "Indri (a lemur)",
+    great_argus: "Great argus (a bird)", helmeted_hornbill: "Helmeted hornbill (a bird)",
+    rhinoceros_hornbill: "Rhinoceros hornbill (a bird)", background: "No call (forest background)",
+    human_voice: "Human voice", music: "Music", pet_or_farm_animal: "Pet or farm animal", machine_or_vehicle: "Machine or vehicle" };
+  const PRIMATES = new Set(["gibbon", "bonobo", "macaque", "marmoset", "indri"]);
+  const name = (c) => SHORT[c] || c;
 
   // Load TensorFlow.js only when the demo is used (it's ~1.4 MB).
   function loadScript(url) {
@@ -201,32 +208,42 @@
       const dets = model.detections(res.windows, +threshold.value, need);
       const overall = model.overall(res.windows);
       const calls = dets.filter((d) => d.label !== "background");
-      const gibbons = calls.filter((d) => d.label === "gibbon");
-      const others = [...new Set(calls.filter((d) => d.label !== "gibbon").map((d) => d.label))];
+      const primates = calls.filter((d) => PRIMATES.has(d.label));
+      const birds = [...new Set(calls.filter((d) => !PRIMATES.has(d.label)).map((d) => d.label))];
       const when = (list) => list.map((d) => `${fmt(d.start)}–${fmt(d.end)}`).join(", ");
+      const notAnimal = Object.entries(model.notAnimalShare(res.windows)).sort((a, b) => b[1] - a[1]);
+      const mostlyNotAnimal = notAnimal.length && notAnimal[0][1] >= 0.5;
 
       // The headline: a plain-language answer.
       let icon, head, sub;
-      if (gibbons.length) {
-        icon = "🐒"; head = "Gibbon heard!";
-        sub = `A Northern grey gibbon is calling at ${when(gibbons)}.` +
-          (others.length ? ` Also heard: ${others.map((c) => SHORT[c]).join(", ")}.` : "");
-      } else if (others.length) {
-        icon = ICON[others[0]]; head = "No gibbon, but a bird is calling";
-        sub = others.map((c) => `${SHORT[c]} at ${when(calls.filter((d) => d.label === c))}`).join("; ") + ".";
+      if (primates.length) {
+        const kinds = [...new Set(primates.map((d) => d.label))];
+        icon = ICON[kinds[0]];
+        head = kinds.length === 1 ? `${name(kinds[0])} heard!` : "Primates heard!";
+        sub = kinds.map((k) => `${name(k)} at ${when(primates.filter((d) => d.label === k))}`).join("; ") + "." +
+          (birds.length ? ` Also heard: ${birds.map(name).join(", ")}.` : "") +
+          (notAnimal.length ? ` Parts of the recording sound like ${notAnimal.map(([g]) => name(g).toLowerCase()).join(" / ")}.` : "");
+      } else if (mostlyNotAnimal) {
+        const g = notAnimal[0][0];
+        icon = ICON[g]; head = `That sounds like ${g === "human_voice" ? "a human voice" : name(g).toLowerCase()}, not a wild animal`;
+        sub = `${pct(notAnimal[0][1])} of the recording sounds like ${name(g).toLowerCase()}. ` +
+          "Try a recording of a real animal, or play one from the Call Library with your speaker close to the microphone.";
+      } else if (birds.length) {
+        icon = ICON[birds[0]]; head = "No primate, but a bird is calling";
+        sub = birds.map((c) => `${name(c)} at ${when(calls.filter((d) => d.label === c))}`).join("; ") + ".";
       } else if (overall[0][0] === "background") {
         icon = "🌳"; head = "No calls heard";
-        sub = "This sounds like forest background (or a sound the model doesn't know).";
+        sub = "This sounds like background noise, or an animal the model doesn't know.";
       } else {
         icon = "🤔"; head = "Not sure";
-        sub = `It might be a ${SHORT[overall[0][0]]}, but the model isn't sure enough to count it as a call. Try a longer or clearer recording.`;
+        sub = `It might be a ${name(overall[0][0])}, but the model isn't sure enough to count it as a call. Try a longer or clearer recording.`;
       }
-      $(".plm-verdict").className = "plm-verdict" + (gibbons.length ? " plm-yes" : "");
+      $(".plm-verdict").className = "plm-verdict" + (primates.length ? " plm-yes" : "");
       $(".plm-verdict").innerHTML = `<span class="plm-verdict-icon">${icon}</span><div><div class="plm-verdict-head">${head}</div><div>${sub}</div></div>`;
 
       // How sure: top 3 for the whole recording
       $(".plm-top3").innerHTML = overall.slice(0, 3).map(([c, p]) => `
-        <div class="plm-bar"><span class="plm-bar-label">${ICON[c] || ""} ${SHORT[c] || model.nice(c)}</span>
+        <div class="plm-bar"><span class="plm-bar-label">${ICON[c] || ""} ${name(c)}</span>
           <span class="plm-bar-track"><span class="plm-bar-fill" style="width:${(p * 100).toFixed(1)}%"></span></span>
           <span class="plm-bar-val">${pct(p)}</span></div>`).join("") +
         `<p class="plm-help">Averaged over the whole recording. A long recording with one short call can still be mostly "no call".</p>`;
@@ -234,19 +251,19 @@
       // Timeline: each detection with a play button
       $(".plm-timeline").innerHTML = calls.length
         ? calls.map((d) => `<li><button class="plm-play" type="button" data-t="${d.start}" title="Play this part">▶ ${fmt(d.start)}–${fmt(d.end)}</button>
-            ${ICON[d.label]} <strong>${SHORT[d.label]}</strong> <span class="plm-muted">(up to ${pct(d.confidence)} sure)</span></li>`).join("")
+            ${ICON[d.label]} <strong>${name(d.label)}</strong> <span class="plm-muted">(up to ${pct(d.confidence)} sure)</span></li>`).join("")
         : `<li class="plm-muted">No calls found. A call counts when the model is at least ${pct(threshold.value)} sure in ${need} piece${need > 1 ? "s" : ""} in a row (change this under Settings).</li>`;
       $(".plm-timeline").querySelectorAll(".plm-play").forEach((b) => b.addEventListener("click", () => playFrom(+b.dataset.t)));
 
       // Every window
       $(".plm-windows tbody").innerHTML = res.windows.map((w) =>
-        `<tr><td><a href="#" data-t="${w.start}">${fmt(w.start)}–${fmt(w.end)}</a></td><td>${ICON[w.label] || ""} ${SHORT[w.label] || model.nice(w.label)}</td><td>${pct(w.confidence)}</td></tr>`).join("");
+        `<tr><td><a href="#" data-t="${w.start}">${fmt(w.start)}–${fmt(w.end)}</a></td><td>${ICON[w.label] || ""} ${name(w.label)}</td><td>${w.notAnimal ? "–" : pct(w.confidence)}</td></tr>`).join("");
       $(".plm-windows tbody").querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); playFrom(+a.dataset.t); }));
 
       results.hidden = false;
       const canvas = $(".plm-spec");
       PrimateLMCore.drawSpectrogram(canvas, res.logMel, res.seconds,
-        calls.map((d) => ({ start: d.start, end: d.end, text: SHORT[d.label].split(" (")[0] })));
+        calls.map((d) => ({ start: d.start, end: d.end, text: name(d.label).split(" (")[0] })));
       canvas.onclick = (e) => {
         const r = canvas.getBoundingClientRect();
         playFrom(Math.max(0, (e.clientX - r.left) / r.width * res.seconds));
